@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", () => {
   drawWaveform();
   setupButtons();
@@ -51,12 +52,12 @@ function drawWaveform() {
   // Gas sensor waveforms
   const sensors = [
     { color: "#f59e0b", base: 0.65, variance: 45, spike: 0.75, amount: -65 },
-    { color: "#38bdf8", base: 0.8, variance: 20, spike: 0.4, amount: -25 },
-    { color: "#818cf8", base: 0.88, variance: 12, spike: 0.2, amount: -15 },
-    { color: "#10b981", base: 0.93, variance: 8, spike: 0.6, amount: -10 },
+    { color: "#38bdf8", base: 0.80, variance: 20, spike: 0.40, amount: -25 },
+    { color: "#818cf8", base: 0.88, variance: 12, spike: 0.20, amount: -15 },
+    { color: "#10b981", base: 0.93, variance: 8, spike: 0.60, amount: -10 }
   ];
 
-  sensors.forEach((sensor) => {
+  sensors.forEach(sensor => {
     drawLine(ctx, width, height, sensor);
   });
 }
@@ -81,7 +82,7 @@ function drawLine(ctx, width, height, sensor) {
 
     data.push({
       x: (i / (points - 1)) * width,
-      y,
+      y
     });
   }
 
@@ -98,7 +99,7 @@ function drawLine(ctx, width, height, sensor) {
       previous.x,
       previous.y,
       (previous.x + current.x) / 2,
-      (previous.y + current.y) / 2,
+      (previous.y + current.y) / 2
     );
   }
 
@@ -133,22 +134,26 @@ function setupButtons() {
   sirenButton?.addEventListener("click", () => {
     sirenActive = !sirenActive;
 
-    sirenButton.style.backgroundColor = sirenActive ? "#f43f5e" : "";
+    sirenButton.style.backgroundColor =
+      sirenActive ? "#f43f5e" : "";
 
-    sirenButton.style.color = sirenActive ? "#ffffff" : "";
+    sirenButton.style.color =
+      sirenActive ? "#ffffff" : "";
 
-    sirenButton.innerText = sirenActive ? "Siren Muted" : "Siren Toggle";
+    sirenButton.innerText =
+      sirenActive ? "Siren Muted" : "Siren Toggle";
   });
 
   // Flame sensor self-test
-  document.getElementById("btnTestFlame")?.addEventListener("click", testFlame);
+  document.getElementById("btnTestFlame")
+    ?.addEventListener("click", testFlame);
 
   // Chart time filters
   const filters = document.querySelectorAll(".filter-btn");
 
-  filters.forEach((button) => {
+  filters.forEach(button => {
     button.addEventListener("click", () => {
-      filters.forEach((filter) => filter.classList.remove("active"));
+      filters.forEach(filter => filter.classList.remove("active"));
       button.classList.add("active");
       drawWaveform();
     });
@@ -207,3 +212,4 @@ function setText(id, value) {
 function random(min, max) {
   return Math.floor(min + Math.random() * (max - min + 1));
 }
+    
