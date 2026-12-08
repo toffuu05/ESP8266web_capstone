@@ -18,28 +18,44 @@
             <h2>PyraGuard IoT</h2>
             <span class="version-tag">HAZARD MONITOR</span>
           </div>
+          <button
+            class="nav-toggle"
+            id="navToggle"
+            type="button"
+            aria-label="Toggle navigation"
+            aria-controls="sidebarNav"
+            aria-expanded="true"
+          >
+            <svg class="burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+          </button>
         </div>
 
-        <nav class="sidebar-nav">
+        <div class="nav-backdrop" id="navBackdrop"></div>
+
+        <nav class="sidebar-nav" id="sidebarNav" aria-label="Main navigation">
+          <div class="drawer-head">
+            <span class="drawer-title">MENU</span>
+            <button class="nav-toggle nav-close" id="navClose" type="button" aria-label="Close navigation">
+              <svg class="burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
           <div class="nav-category">TELEMETRY SYSTEMS</div>
 
-          <a href="#dashboard" class="nav-item active">
-            <span>Dashboard</span>
+          <a href="#dashboard" class="nav-item active" title="Dashboard">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span class="nav-label">Dashboard</span>
             <span class="badge ok">SYS OK</span>
           </a>
 
-          <a href="#live-monitoring" class="nav-item">
-            <span>Live Monitoring</span>
+          <a href="#live-monitoring" class="nav-item" title="Live Monitoring">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span class="nav-label">Live Monitoring</span>
             <span class="live-dot pulse"></span>
           </a>
 
-          <a href="#fire-detection" class="nav-item">
-            <span>Fire Detection</span>
-          </a>
-
-          <a href="#gas-monitoring" class="nav-item">
-            <span>Gas Monitoring</span>
-            <span class="badge muted">4 SENS</span>
+          <a href="#sensors" class="nav-item" title="Sensors">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+            <span class="nav-label">Sensors</span>
+            <span class="badge muted">5 SENS</span>
           </a>
 
           <div class="sub-nav-items">
@@ -57,13 +73,16 @@
             </div>
           </div>
 
-          <a href="#alert-history" class="nav-item">
-            <span>Alert History</span>
+          <a href="#alert-history" class="nav-item" title="Alert History">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="nav-label">Alert History</span>
             <span class="badge warn" id="sbAlertCount">3 ACT</span>
           </a>
 
           <div class="nav-category">DEVICE HARDWARE</div>
-          <a href="/setup.html" class="nav-item">Wi-Fi Setup</a>
+          <a href="/setup.html" class="nav-item" title="Wi-Fi Setup">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+            <span class="nav-label">Wi-Fi Setup</span>
+          </a>
         </nav>
 
         <div class="sidebar-hardware">
@@ -98,9 +117,22 @@
               <span class="dot ok"></span>
               <span id="topStatus">TELEMETRY NORMAL</span>
             </div>
-            <button class="top-btn" id="btnAckAll">Ack All</button>
-            <button class="top-btn danger" id="btnSirenToggle">
-              Siren Toggle
+            <button class="top-btn" id="btnAckAll" type="button">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              <span class="btn-label">Ack All</span>
+            </button>
+            <button
+              class="top-btn fan-btn is-auto"
+              id="btnFanToggle"
+              type="button"
+              data-mode="auto"
+              title="Exhaust fan: click to cycle Auto / On / Off"
+            >
+              <span class="btn-label" id="fanLabel" aria-live="polite">Exhaust: Auto</span>
+            </button>
+            <button class="top-btn danger" id="btnSirenToggle" type="button">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <span class="btn-label">Siren Toggle</span>
             </button>
           </div>
         </header>
@@ -121,14 +153,92 @@
               <p>Carbon Monoxide crossed the caution threshold.</p>
             </div>
             <div class="alert-actions">
-              <span class="interlock-pill ok">EXHAUST FAN: ACTIVE</span>
+              <span class="interlock-pill ok" id="fanPill">EXHAUST FAN: ACTIVE (AUTO)</span>
               <span class="interlock-pill warn">BUZZER: SILENCED</span>
               <span class="interlock-pill muted">SIREN: STANDBY</span>
             </div>
           </section>
 
           <!-- Sensor cards -->
-          <section class="section-container" id="dashboard">
+          <!-- ============ VIEW: DASHBOARD (overview) ============ -->
+          <section class="section-container view active" id="view-dashboard" data-view="dashboard">
+            <div class="section-header">
+              <div class="section-title">
+                <h2>Overview</h2>
+                <p class="chart-subtitle">System status at a glance</p>
+              </div>
+              <div class="sensor-legend">
+                <span class="legend-item"><span class="dot ok"></span> NORMAL</span>
+                <span class="legend-item"><span class="dot warn"></span> WARNING</span>
+                <span class="legend-item"><span class="dot danger"></span> DANGER</span>
+              </div>
+            </div>
+
+            <div class="summary-grid">
+              <a href="#sensors" class="summary-tile ok">
+                <div class="tile-top">
+                  <span class="tile-name">Flame</span>
+                  <span class="status-chip ok" id="tileFlameStatus">NORMAL</span>
+                </div>
+                <div class="tile-value">
+                  <span class="number" id="tileFlameVal">912</span>
+                  <span class="unit">ADC</span>
+                </div>
+                <span class="tile-sub">KY-026 • PIN D1</span>
+              </a>
+
+              <a href="#sensors" class="summary-tile warn">
+                <div class="tile-top">
+                  <span class="tile-name">Carbon Monoxide</span>
+                  <span class="status-chip warn">WARNING</span>
+                </div>
+                <div class="tile-value">
+                  <span class="number" id="tileCoVal">385</span>
+                  <span class="unit">PPM</span>
+                </div>
+                <span class="tile-sub">MQ-7 • Warn at 250</span>
+              </a>
+
+              <a href="#sensors" class="summary-tile ok">
+                <div class="tile-top">
+                  <span class="tile-name">Hydrogen</span>
+                  <span class="status-chip ok">NORMAL</span>
+                </div>
+                <div class="tile-value">
+                  <span class="number" id="tileH2Val">42</span>
+                  <span class="unit">PPM</span>
+                </div>
+                <span class="tile-sub">MQ-8 • Warn at 100</span>
+              </a>
+
+              <a href="#sensors" class="summary-tile ok">
+                <div class="tile-top">
+                  <span class="tile-name">Ammonia</span>
+                  <span class="status-chip ok">NORMAL</span>
+                </div>
+                <div class="tile-value">
+                  <span class="number" id="tileNh3Val">18</span>
+                  <span class="unit">PPM</span>
+                </div>
+                <span class="tile-sub">MQ-137 • Warn at 25</span>
+              </a>
+
+              <a href="#sensors" class="summary-tile ok">
+                <div class="tile-top">
+                  <span class="tile-name">Hydrogen Sulfide</span>
+                  <span class="status-chip ok">NORMAL</span>
+                </div>
+                <div class="tile-value">
+                  <span class="number" id="tileH2sVal">4.2</span>
+                  <span class="unit">PPM</span>
+                </div>
+                <span class="tile-sub">MQ-136 • Warn at 10</span>
+              </a>
+            </div>
+          </section>
+
+          <!-- ============ VIEW: SENSORS ============ -->
+          <section class="section-container view" id="view-sensors" data-view="sensors">
             <div class="section-header">
               <div class="section-title">
                 <h2>Sensor Monitoring</h2>
@@ -146,7 +256,7 @@
               </div>
             </div>
 
-            <div class="sensor-grid">
+            <div class="sensor-grid" id="sensor-grid">
               <div class="sensor-card" id="fire-detection">
                 <div class="card-top">
                   <div class="sensor-meta">
@@ -189,7 +299,7 @@
                   </div>
                   <div class="metric-row">
                     <span>Trip Threshold:</span>
-                    <span class="mono">< 350 ADC</span>
+                    <span class="mono">&lt; 350 ADC</span>
                   </div>
                 </div>
 
@@ -212,7 +322,7 @@
                   <span class="status-chip warn" id="coStatus">WARNING</span>
                 </div>
 
-                <div class="value-hero warn-glow">
+                <div class="value-hero">
                   <div class="big-metric">
                     <span class="number" id="coVal">385</span>
                     <span class="unit">PPM</span>
@@ -371,7 +481,8 @@
           </section>
 
           <!-- Telemetry chart -->
-          <section class="section-container" id="live-monitoring">
+          <!-- ============ VIEW: LIVE MONITORING ============ -->
+          <section class="section-container view" id="view-live" data-view="live">
             <div class="section-header">
               <div class="section-title">
                 <h2>Live Telemetry Waveform</h2>
@@ -435,10 +546,54 @@
               </div>
             </div>
           </section>
+        <!-- ============ VIEW: ALERT HISTORY ============ -->
+          <section class="section-container view" id="view-alerts" data-view="alerts">
+            <div class="section-header">
+              <div class="section-title">
+                <h2>Alert History</h2>
+                <p class="chart-subtitle">Demo entries, 3 active</p>
+              </div>
+              <span class="badge demo-badge">DEMO DATA</span>
+            </div>
+
+            <div class="alert-list">
+              <div class="alert-row">
+                <span class="alert-time mono">14:28:12</span>
+                <span class="alert-sensor">CO • MQ-7</span>
+                <span class="alert-msg">385 PPM crossed warning threshold (250)</span>
+                <span class="status-chip warn">ACTIVE</span>
+              </div>
+              <div class="alert-row">
+                <span class="alert-time mono">14:15:00</span>
+                <span class="alert-sensor">H2 • MQ-8</span>
+                <span class="alert-msg">Spike to 78 PPM, back to baseline</span>
+                <span class="status-chip ok">RESOLVED</span>
+              </div>
+              <div class="alert-row">
+                <span class="alert-time mono">13:41:36</span>
+                <span class="alert-sensor">NH3 • MQ-137</span>
+                <span class="alert-msg">21 PPM approaching warning (25)</span>
+                <span class="status-chip warn">ACTIVE</span>
+              </div>
+              <div class="alert-row">
+                <span class="alert-time mono">13:12:09</span>
+                <span class="alert-sensor">H2S • MQ-136</span>
+                <span class="alert-msg">4.9 PPM peak, within safe range</span>
+                <span class="status-chip warn">ACTIVE</span>
+              </div>
+              <div class="alert-row">
+                <span class="alert-time mono">12:58:20</span>
+                <span class="alert-sensor">FLAME • KY-026</span>
+                <span class="alert-msg">Self-test passed (8 ms)</span>
+                <span class="status-chip ok">RESOLVED</span>
+              </div>
+            </div>
+          </section>
         </main>
       </div>
     </div>
 
+    <script src="telemetry.js"></script>
     <script src="script.js"></script>
   </body>
 </html>
