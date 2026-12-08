@@ -16,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupRouter();
   setupFanButton();
   setupAlertSearch();
+  setInterval(renderFlameChecked, 1000);
   updateTelemetry();
 });
 
@@ -56,37 +57,64 @@ function setupButtons() {
 
 }
 
-// ==================== FLAME SENSOR TEST ====================
+// ==================== FLAME SENSOR (binary) ====================
+// The KY-026 digital output is the source of truth: HIGH = no fire, LOW = flame.
+// No analog value, PPM or percentage is shown for this sensor.
 
 let flameTimer = null;
+let flameCheckedAt = Date.now();
+
+function setFlameState(tripped) {
+  const card = document.getElementById("fire-detection");
+  if (!card) return;
+
+  card.dataset.state = tripped ? "tripped" : "safe";
+
+  const status = document.getElementById("flameStatus");
+  if (status) {
+    status.innerText = tripped ? "TRIPPED" : "NORMAL";
+    status.className = tripped ? "status-chip danger" : "status-chip ok";
+  }
+
+  setText("flameLabel", tripped ? "FIRE DETECTED" : "NO FIRE");
+
+  const pin = document.getElementById("flamePinBadge");
+  if (pin) {
+    pin.innerText = tripped ? "D1: LOW (ACTIVE)" : "D1: HIGH";
+    pin.className = `badge mono flame-pin-badge ${tripped ? "danger-solid" : "ok"}`;
+  }
+
+  const digital = document.getElementById("flameDigital");
+  if (digital) {
+    digital.innerText = tripped ? "LOW (TRIPPED)" : "HIGH (SAFE)";
+    digital.className = `badge mono ${tripped ? "danger-solid" : "ok"}`;
+  }
+
+  setTileFlame(tripped); // dashboard tile and chart readout stay in step
+  markFlameChecked();
+}
 
 function testFlame() {
-  const status = document.getElementById("flameStatus");
-  const adc = document.getElementById("flameAdc");
-  const digital = document.getElementById("flameDigital");
-
-  if (!status || !adc || !digital) return;
-
-  status.innerText = "TRIPPED";
-  status.className = "status-chip danger";
-
-  adc.innerText = "184";
-  setTileFlame(true);
-
-  digital.innerText = "LOW (Fire!)";
-  digital.className = "badge danger-solid mono";
-
+  setFlameState(true);
   clearTimeout(flameTimer);
-  flameTimer = setTimeout(() => {
-    status.innerText = "NORMAL";
-    status.className = "status-chip ok";
+  flameTimer = setTimeout(() => setFlameState(false), 4000);
+}
 
-    adc.innerText = "912";
-    setTileFlame(false);
+function markFlameChecked() {
+  flameCheckedAt = Date.now();
+  renderFlameChecked();
+}
 
-    digital.innerText = "HIGH (Safe)";
-    digital.className = "badge ok mono";
-  }, 4000);
+function renderFlameChecked() {
+  const element = document.getElementById("flameChecked");
+  if (!element) return;
+
+  const seconds = Math.floor((Date.now() - flameCheckedAt) / 1000);
+  element.innerText =
+    seconds < 5 ? "Just now" :
+    seconds < 60 ? `${seconds}s ago` :
+    `${Math.floor(seconds / 60)}m ago`;
+  element.title = new Date(flameCheckedAt).toLocaleTimeString();
 }
 
 // ==================== TELEMETRY ====================
@@ -113,6 +141,7 @@ async function tick() {
     applyReading(reading);
     // The chart listens for this event and appends the same numbers
     window.dispatchEvent(new CustomEvent("telemetry:update", { detail: reading }));
+    markFlameChecked();
   } catch (error) {
     console.warn("Telemetry read failed:", error);
   }

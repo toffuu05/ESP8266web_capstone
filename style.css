@@ -580,60 +580,6 @@ a {
 .icon-circle.nh3 { color: #818cf8; background: rgba(129, 140, 248, 0.1); }
 .icon-circle.h2s { color: #10b981; background: rgba(16, 185, 129, 0.1); }
 
-/* Circular gauge */
-.gauge-center {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: 6px 0 12px;
-}
-
-.circular-gauge {
-  position: relative;
-  width: 105px;
-  height: 105px;
-}
-
-.gauge-svg {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-
-.gauge-bg {
-  fill: none;
-  stroke: var(--bg-subtle);
-  stroke-width: 8;
-}
-
-.gauge-bar.flame-bar {
-  fill: none;
-  stroke: var(--status-ok);
-  stroke-width: 8;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 0.5s ease;
-}
-
-.gauge-val-box {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-.gauge-big-val {
-  font-size: 20px;
-  font-weight: 800;
-  font-family: var(--font-mono);
-  color: var(--text-bright);
-}
-
-.gauge-unit { font-size: 9px; color: var(--text-dim); font-weight: 700; }
-.gauge-sub { font-size: 10px; font-weight: 700; color: var(--status-ok); }
-
 /* Big metric */
 .value-hero {
   margin: 6px 0 10px;
@@ -1792,3 +1738,93 @@ a {
 }
 
 .summary-tile[data-sensor] .tile-value .number { color: var(--accent); }
+
+/* ==========================================================================
+   FLAME SENSOR CARD: state-first, binary (NO FIRE / FIRE DETECTED)
+   ========================================================================== */
+.flame-card { transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; }
+
+.flame-card[data-state="tripped"] {
+  background: linear-gradient(180deg, rgba(244, 63, 94, 0.08), var(--bg-card) 55%);
+  border-color: var(--status-danger-border);
+  box-shadow: 0 4px 22px rgba(244, 63, 94, 0.16);
+}
+
+/* Small icon next to the title follows the state colour */
+.icon-circle.flame-mini {
+  color: var(--status-ok);
+  background: var(--status-ok-bg);
+  border-color: var(--status-ok-border);
+}
+
+.flame-mini-icon { width: 16px; height: 16px; }
+
+.flame-card[data-state="tripped"] .icon-circle.flame-mini {
+  color: var(--status-danger);
+  background: var(--status-danger-bg);
+  border-color: var(--status-danger-border);
+}
+
+/* Hero */
+.flame-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 18px 0 22px;
+  text-align: center;
+}
+
+.flame-hero-icon {
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--status-ok);
+  background: var(--status-ok-bg);
+  border: 1px solid var(--status-ok-border);
+  box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.06);
+}
+
+.flame-hero-icon svg { width: 44px; height: 44px; }
+
+.flame-hero-label {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  color: var(--text-bright);
+}
+
+.flame-pin-badge { padding: 4px 12px; font-size: 11px; }
+
+/* Show the shield when safe, the flame when triggered */
+.flame-hero-icon .icon-fire { display: none; }
+
+.flame-card[data-state="tripped"] .flame-hero-icon {
+  color: var(--status-danger);
+  background: var(--status-danger-bg);
+  border-color: var(--status-danger-border);
+  box-shadow: 0 0 0 8px rgba(244, 63, 94, 0.08);
+  animation: flame-alert 1.4s ease-out infinite;
+}
+
+.flame-card[data-state="tripped"] .icon-safe { display: none; }
+.flame-card[data-state="tripped"] .icon-fire { display: block; }
+.flame-card[data-state="tripped"] .flame-hero-label { color: #fb7185; }
+
+@keyframes flame-alert {
+  0%   { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
+  100% { box-shadow: 0 0 0 20px rgba(244, 63, 94, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flame-card[data-state="tripped"] .flame-hero-icon { animation: none; }
+}
+
+/* Long self-test label may wrap on very small phones */
+.test-pulse-btn { white-space: normal; line-height: 1.3; text-align: center; }
