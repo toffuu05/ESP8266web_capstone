@@ -1,8 +1,21 @@
+// ==================== SENSOR CONFIG (single source of truth) ====================
+// Thresholds match the cards on the Sensors tab. The cards, dashboard tiles,
+// sidebar values, readout strip and the chart all read from the same readings.
+window.SENSOR_CONFIG = {
+  co:  { name: "CO",  cap: "Co",  sb: "sbCO",  warn: 250, danger: 500, base: 385, spread: 6,   adcPerPpm: 412 / 385, decimals: 0 },
+  h2:  { name: "H2",  cap: "H2",  sb: "sbH2",  warn: 100, danger: 400, base: 42,  spread: 3,   adcPerPpm: 128 / 42,  decimals: 0 },
+  nh3: { name: "NH3", cap: "Nh3", sb: "sbNH3", warn: 25,  danger: 50,  base: 18,  spread: 1.5, adcPerPpm: 88 / 18,   decimals: 0 },
+  h2s: { name: "H2S", cap: "H2s", sb: "sbH2S", warn: 10,  danger: 20,  base: 4.2, spread: 0.3, adcPerPpm: 34 / 4.2,  decimals: 1 }
+};
+
+let alertsAcknowledged = false;
+
 document.addEventListener("DOMContentLoaded", () => {
   setupButtons();
   setupNavToggle();
   setupRouter();
   setupFanButton();
+  setupAlertSearch();
   updateTelemetry();
 });
 
@@ -18,6 +31,7 @@ function setupButtons() {
 
     if (banner) banner.style.opacity = "0.45";
 
+    alertsAcknowledged = true;
     setButtonLabel(ackButton, "Acknowledged");
 
     if (status) {
@@ -75,34 +89,139 @@ function testFlame() {
   }, 4000);
 }
 
-// ==================== DEMO TELEMETRY ====================
+// ==================== TELEMETRY ====================
+// readSensors() is the only place that produces data. Today it simulates a
+// reading around each sensor's base value. On the ESP8266, replace the body
+// with a fetch of your JSON endpoint, for example:
+//
+//   const r = await fetch("/api/v1/telemetry");
+//   const j = await r.json();            // { co, h2, nh3, h2s } in PPM
+//   return { co: j.co, h2: j.h2, nh3: j.nh3, h2s: j.h2s };
+
+async function readSensors() {
+  const reading = {};
+  Object.entries(window.SENSOR_CONFIG).forEach(([key, sensor]) => {
+    const value = sensor.base + (Math.random() - 0.5) * 2 * sensor.spread;
+    reading[key] = Math.max(0, Number(value.toFixed(2)));
+  });
+  return reading;
+}
+
+async function tick() {
+  try {
+    const reading = await readSensors();
+    applyReading(reading);
+    // The chart listens for this event and appends the same numbers
+    window.dispatchEvent(new CustomEvent("telemetry:update", { detail: reading }));
+  } catch (error) {
+    console.warn("Telemetry read failed:", error);
+  }
+}
 
 function updateTelemetry() {
-  setInterval(() => {
-    const co = random(380, 391);
-    const h2 = random(40, 44);
-    const nh3 = random(17, 19);
-    const h2s = (4 + Math.random() * 0.4).toFixed(1);
+  tick();
+  setInterval(tick, 3500);
+}
 
-    setText("coVal", co);
-    setText("coAdc", `${random(408, 415)} / 1023`);
-    setText("h2Val", h2);
-    setText("nh3Val", nh3);
-    setText("h2sVal", h2s);
+function applyReading(reading) {
+  let worst = "ok";
 
-    // Dashboard summary tiles mirror the sensor cards
-    setText("tileCoVal", co);
-    setText("tileH2Val", h2);
-    setText("tileNh3Val", nh3);
-    setText("tileH2sVal", h2s);
+  Object.entries(window.SENSOR_CONFIG).forEach(([key, sensor]) => {
+    const value = reading[key];
+    if (typeof value !== "number") return;
 
-    setText("hwHeap", `${(28.2 + Math.random() * 0.4).toFixed(1)} KB`);
-  }, 3500);
+    const shown = sensor.decimals ? value.toFixed(sensor.decimals) : String(Math.round(value));
+    const adc = Math.min(1023, Math.round(value * sensor.adcPerPpm));
+    const state = value >= sensor.danger ? "danger" : value >= sensor.warn ? "warn" : "ok";
+    const label = { ok: "NORMAL", warn: "WARNING", danger: "DANGER" }[state];
+
+    if (state === "danger" || (state === "warn" && worst === "ok")) worst = state;
+
+    // Sensors tab
+    // Percentage is only shown because it has a defined calculation:
+    // reading / danger level. Raw ADC counts are never shown as a percentage.
+    const percent = Math.round((value / sensor.danger) * 100);
+
+    setText(`${key}Val`, shown);
+    setText(`${key}Pct`, percent);
+    setText(`${key}Adc`, `${adc} / 1023`);
+
+    const chip = document.getElementById(`${key}Status`);
+    if (chip) {
+      chip.innerText = label;
+      chip.className = `status-chip ${state}`;
+    }
+
+    const card = document.getElementById(`${key}Val`)?.closest(".sensor-card");
+    if (card) {
+      card.classList.toggle("highlighted", state !== "ok");
+      const bar = card.querySelector(".th-progress");
+      if (bar) {
+        bar.style.width = `${Math.min(100, (value / sensor.danger) * 100).toFixed(0)}%`;
+        bar.className = `th-progress ${state}`;
+      }
+    }
+
+    // Dashboard tile
+    setText(`tile${sensor.cap}Val`, shown);
+    setText(`tile${sensor.cap}Pct`, percent);
+    const tile = document.getElementById(`tile${sensor.cap}Val`)?.closest(".summary-tile");
+    if (tile) {
+      tile.className = `summary-tile ${state}`;
+      const tileChip = tile.querySelector(".status-chip");
+      if (tileChip) {
+        tileChip.innerText = label;
+        tileChip.className = `status-chip ${state}`;
+      }
+    }
+
+    // Sidebar list and chart readout strip
+    setText(sensor.sb, `${shown} PPM`);
+    setText(`ro${sensor.cap}`, `${sensor.name}: ${shown} PPM`);
+  });
+
+  updateGlobalStatus(worst);
+  setText("hwHeap", `${(28.2 + Math.random() * 0.4).toFixed(1)} KB`);
+}
+
+function updateGlobalStatus(worst) {
+  if (worst === "ok") alertsAcknowledged = false;
+
+  // Sidebar "Dashboard" badge
+  const badge = document.querySelector('.sidebar-nav .nav-item[href="#dashboard"] .badge');
+  if (badge) {
+    badge.innerText = { ok: "SYS OK", warn: "WARN", danger: "ALERT" }[worst];
+    badge.className = `badge ${worst === "danger" ? "danger-solid" : worst}`;
+  }
+
+  // Keep "WARNING ACKNOWLEDGED" after Ack All until readings are normal again
+  if (alertsAcknowledged && worst === "warn") return;
+
+  const wrap = document.querySelector(".status-summary");
+  const text = document.getElementById("topStatus");
+  if (!wrap || !text) return;
+
+  wrap.className = `status-summary ${worst}`;
+  text.style.color = "";
+  text.innerText = {
+    ok: "TELEMETRY NORMAL",
+    warn: "TELEMETRY WARNING",
+    danger: "TELEMETRY DANGER"
+  }[worst];
+
+  const dot = wrap.querySelector(".dot");
+  if (dot) dot.className = `dot ${worst}`;
 }
 
 function setTileFlame(tripped) {
   const chip = document.getElementById("tileFlameStatus");
   setText("tileFlameVal", tripped ? "184" : "912");
+
+  const flameReadout = document.getElementById("roFlame");
+  if (flameReadout) {
+    flameReadout.innerText = tripped ? "Flame: DETECTED" : "Flame: No Event";
+    flameReadout.className = tripped ? "text-bad" : "text-muted";
+  }
   if (!chip) return;
   chip.innerText = tripped ? "TRIPPED" : "NORMAL";
   chip.className = tripped ? "status-chip danger" : "status-chip ok";
@@ -297,4 +416,70 @@ function setupRouter() {
 
   window.addEventListener("hashchange", show);
   show();
+}
+
+
+// ==================== ALERT HISTORY SEARCH ====================
+// Matches sensor, status, date and time (and gas names). Several words must
+// all match, e.g. "co active" or "2026-12-07 resolved".
+
+function setupAlertSearch() {
+  const input = document.getElementById("alertSearch");
+  const clearButton = document.getElementById("alertSearchClear");
+  const table = document.getElementById("alertTable");
+  const count = document.getElementById("alertCount");
+  const empty = document.getElementById("alertEmpty");
+  const emptyTerm = document.getElementById("alertEmptyTerm");
+  const emptyClear = document.getElementById("alertEmptyClear");
+  if (!input || !table) return;
+
+  const rows = Array.from(table.querySelectorAll("tbody tr[data-status]"));
+
+  // Build a lowercase search index once per row
+  rows.forEach(row => {
+    row.dataset.search = `${row.textContent} ${row.dataset.keywords || ""}`
+      .replace(/\s+/g, " ")
+      .toLowerCase();
+  });
+
+  // Keep the "ACT" badge and subtitle in step with the records
+  const active = rows.filter(row => row.dataset.status === "active").length;
+  setText("sbAlertCount", `${active} ACT`);
+  const subtitle = document.querySelector("#view-alerts .chart-subtitle");
+  if (subtitle) subtitle.innerText = `Demo entries, ${active} active`;
+
+  function applySearch() {
+    const query = input.value.trim().toLowerCase();
+    const terms = query.split(/\s+/).filter(Boolean);
+    let visible = 0;
+
+    rows.forEach(row => {
+      const match = terms.every(term => row.dataset.search.includes(term));
+      row.hidden = !match;
+      if (match) visible++;
+    });
+
+    clearButton.hidden = input.value === "";
+    count.innerText = `${visible} of ${rows.length} records`;
+    if (emptyTerm) emptyTerm.innerText = input.value.trim();
+    if (empty) empty.hidden = visible !== 0;
+  }
+
+  function resetSearch() {
+    input.value = "";
+    applySearch();
+    input.focus();
+  }
+
+  input.addEventListener("input", applySearch);
+  input.addEventListener("keydown", event => {
+    if (event.key === "Escape" && input.value) {
+      event.preventDefault();
+      resetSearch();
+    }
+  });
+  clearButton?.addEventListener("click", resetSearch);
+  emptyClear?.addEventListener("click", resetSearch);
+
+  applySearch();
 }

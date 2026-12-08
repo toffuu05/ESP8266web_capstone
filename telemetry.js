@@ -2,34 +2,61 @@ document.addEventListener("DOMContentLoaded", () => {
   const canvas = document.getElementById("telemetryCanvas");
   const wrapper = canvas?.closest(".canvas-wrapper");
   const filterButtons = document.querySelectorAll(".filter-btn");
-  if (!canvas || !wrapper) return;
+  const config = window.SENSOR_CONFIG; // shared with the sensor cards (script.js)
+  if (!canvas || !wrapper || !config) return;
 
   const ctx = canvas.getContext("2d");
   const ranges = { "15m": 32, "1h": 48, "6h": 64, "24h": 80, "7d": 96 };
+  const colors = { co: "#f59e0b", h2: "#38bdf8", nh3: "#818cf8", h2s: "#10b981" };
   let activeRange = "1h";
   let animationFrame = null;
-  const cache = {}; // data is generated once per range, so resizing does not reshuffle it
 
-  const series = [
-    { name: "CO", color: "#f59e0b", value: 362, variance: 28 },
-    { name: "H2", color: "#38bdf8", value: 54, variance: 10 },
-    { name: "NH3", color: "#818cf8", value: 18, variance: 4 },
-    { name: "H2S", color: "#10b981", value: 4.1, variance: 0.8 }
-  ];
+  const series = Object.entries(config).map(([key, sensor]) => ({
+    key,
+    color: colors[key] || "#94a3b8",
+    ...sensor
+  }));
 
-  function makeData(count, sensor) {
-    const values = [];
-    let value = sensor.value;
+  // history[range][sensor] = array of readings in real units (PPM).
+  // The newest value always equals what the sensor cards show.
+  const history = {};
 
-    for (let i = 0; i < count; i++) {
-      value += (Math.random() - 0.48) * sensor.variance;
+  function seedHistory(sensor, count) {
+    const values = new Array(count);
+    let value = sensor.base;
+
+    for (let i = count - 1; i >= 0; i--) {
+      values[i] = value;
+      value += (Math.random() - 0.5) * sensor.spread * 2.5;
       value = Math.max(0, value);
-      values.push(value);
+      value += (sensor.base - value) * 0.15; // keep it near the sensor's normal level
     }
-
-    values[count - 1] = sensor.value;
     return values;
   }
+
+  Object.entries(ranges).forEach(([range, count]) => {
+    history[range] = {};
+    series.forEach(sensor => {
+      history[range][sensor.key] = seedHistory(sensor, count);
+    });
+  });
+
+  // Every new sensor reading is appended to every range (oldest point drops off)
+  window.addEventListener("telemetry:update", event => {
+    const reading = event.detail || {};
+
+    Object.keys(history).forEach(range => {
+      series.forEach(sensor => {
+        const value = reading[sensor.key];
+        if (typeof value !== "number") return;
+        const values = history[range][sensor.key];
+        values.push(value);
+        values.shift();
+      });
+    });
+
+    scheduleDraw();
+  });
 
   function drawChart() {
     const rect = wrapper.getBoundingClientRect();
@@ -45,9 +72,14 @@ document.addEventListener("DOMContentLoaded", () => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
-    const padding = { left: 38, right: 12, top: 16, bottom: 28 };
+    const padding = { left: 38, right: 14, top: 20, bottom: 28 };
     const chartWidth = width - padding.left - padding.right;
     const chartHeight = height - padding.top - padding.bottom;
+
+    // Every line is scaled as a percentage of that sensor's DANGER level, so
+    // the heights are comparable and match the bars on the sensor cards.
+    const yFor = fraction =>
+      padding.top + chartHeight - Math.min(1, Math.max(0, fraction)) * chartHeight;
 
     ctx.font = "10px ui-monospace, monospace";
     ctx.fillStyle = "#64748b";
@@ -61,53 +93,70 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.moveTo(padding.left, y);
       ctx.lineTo(width - padding.right, y);
       ctx.stroke();
-
       ctx.fillText(`${100 - i * 25}%`, padding.left - 8, y + 3);
     }
 
+    ctx.textAlign = "left";
+    ctx.fillText("% of danger level", padding.left, 11);
+
+    // Danger line (100%)
     ctx.setLineDash([5, 5]);
     ctx.strokeStyle = "rgba(244, 63, 94, 0.55)";
     ctx.beginPath();
-    ctx.moveTo(padding.left, padding.top + chartHeight * 0.45);
-    ctx.lineTo(width - padding.right, padding.top + chartHeight * 0.45);
+    ctx.moveTo(padding.left, yFor(1));
+    ctx.lineTo(width - padding.right, yFor(1));
     ctx.stroke();
+
+    // Each sensor's own warning limit, dashed in its colour
+    series.forEach(sensor => {
+      const y = yFor(sensor.warn / sensor.danger);
+      ctx.strokeStyle = hexToRgba(sensor.color, 0.4);
+      ctx.beginPath();
+      ctx.moveTo(padding.left, y);
+      ctx.lineTo(width - padding.right, y);
+      ctx.stroke();
+    });
     ctx.setLineDash([]);
 
-    const count = ranges[activeRange] || 48;
-
+    // Lines
     series.forEach((sensor, index) => {
-      const key = `${activeRange}:${sensor.name}`;
-      if (!cache[key]) cache[key] = makeData(count, sensor);
-      const values = cache[key];
-      const max = Math.max(sensor.value * 1.35, ...values);
+      const values = history[activeRange][sensor.key];
+      const points = values.map((value, i) => ({
+        x: padding.left + (i / (values.length - 1)) * chartWidth,
+        y: yFor(value / sensor.danger)
+      }));
 
       ctx.beginPath();
       ctx.strokeStyle = sensor.color;
       ctx.lineWidth = index === 0 ? 2.2 : 1.8;
+      ctx.moveTo(points[0].x, points[0].y);
 
-      values.forEach((value, i) => {
-        const x = padding.left + (i / (values.length - 1)) * chartWidth;
-        const normalized = value / max;
-        const y = padding.top + chartHeight - normalized * chartHeight;
-
-        if (i === 0) ctx.moveTo(x, y);
-        else {
-          const previousIndex = i - 1;
-          const previousValue = values[previousIndex];
-          const previousX = padding.left + (previousIndex / (values.length - 1)) * chartWidth;
-          const previousY = padding.top + chartHeight - (previousValue / max) * chartHeight;
-          ctx.quadraticCurveTo(previousX, previousY, (previousX + x) / 2, (previousY + y) / 2);
-        }
-      });
-
+      for (let i = 1; i < points.length; i++) {
+        const prev = points[i - 1];
+        const curr = points[i];
+        ctx.quadraticCurveTo(prev.x, prev.y, (prev.x + curr.x) / 2, (prev.y + curr.y) / 2);
+      }
+      ctx.lineTo(points[points.length - 1].x, points[points.length - 1].y);
       ctx.stroke();
+
+      // Dot on the newest reading (matches the card value)
+      const last = points[points.length - 1];
+      ctx.fillStyle = sensor.color;
+      ctx.beginPath();
+      ctx.arc(last.x, last.y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
     });
 
     ctx.fillStyle = "#64748b";
     ctx.textAlign = "left";
-    ctx.fillText(`−${activeRange}`, padding.left, height - 8);
+    ctx.fillText(`\u2212${activeRange}`, padding.left, height - 8);
     ctx.textAlign = "right";
     ctx.fillText("NOW", width - padding.right, height - 8);
+  }
+
+  function hexToRgba(hex, alpha) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
   }
 
   function scheduleDraw() {

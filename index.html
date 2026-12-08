@@ -60,16 +60,16 @@
 
           <div class="sub-nav-items">
             <div class="sub-row">
-              <span>CO</span><span class="sub-val" id="sbCO">12 PPM</span>
+              <span>CO</span><span class="sub-val" id="sbCO">385 PPM</span>
             </div>
             <div class="sub-row">
-              <span>H2</span><span class="sub-val" id="sbH2">0.02%</span>
+              <span>H2</span><span class="sub-val" id="sbH2">42 PPM</span>
             </div>
             <div class="sub-row">
-              <span>NH3</span><span class="sub-val" id="sbNH3">4 PPM</span>
+              <span>NH3</span><span class="sub-val" id="sbNH3">18 PPM</span>
             </div>
             <div class="sub-row">
-              <span>H2S</span><span class="sub-val" id="sbH2S">0.5 PPM</span>
+              <span>H2S</span><span class="sub-val" id="sbH2S">4.2 PPM</span>
             </div>
           </div>
 
@@ -184,6 +184,7 @@
                   <span class="number" id="tileFlameVal">912</span>
                   <span class="unit">ADC</span>
                 </div>
+                <div class="tile-line"><span>Percentage</span><b>N/A</b></div>
                 <span class="tile-sub">KY-026 • PIN D1</span>
               </a>
 
@@ -196,6 +197,7 @@
                   <span class="number" id="tileCoVal">385</span>
                   <span class="unit">PPM</span>
                 </div>
+                <div class="tile-line"><span>Percentage</span><b><span id="tileCoPct">77</span>%</b></div>
                 <span class="tile-sub">MQ-7 • Warn at 250</span>
               </a>
 
@@ -208,6 +210,7 @@
                   <span class="number" id="tileH2Val">42</span>
                   <span class="unit">PPM</span>
                 </div>
+                <div class="tile-line"><span>Percentage</span><b><span id="tileH2Pct">10</span>%</b></div>
                 <span class="tile-sub">MQ-8 • Warn at 100</span>
               </a>
 
@@ -220,6 +223,7 @@
                   <span class="number" id="tileNh3Val">18</span>
                   <span class="unit">PPM</span>
                 </div>
+                <div class="tile-line"><span>Percentage</span><b><span id="tileNh3Pct">36</span>%</b></div>
                 <span class="tile-sub">MQ-137 • Warn at 25</span>
               </a>
 
@@ -232,6 +236,7 @@
                   <span class="number" id="tileH2sVal">4.2</span>
                   <span class="unit">PPM</span>
                 </div>
+                <div class="tile-line"><span>Percentage</span><b><span id="tileH2sPct">21</span>%</b></div>
                 <span class="tile-sub">MQ-136 • Warn at 10</span>
               </a>
             </div>
@@ -290,7 +295,19 @@
                   </div>
                 </div>
 
-                <div class="sensor-metrics">
+                <div class="reading-lines">
+                <div class="reading-line">
+                  <span class="rl-label">PPM</span>
+                  <span class="rl-value"><span class="number na">N/A</span></span>
+                </div>
+                <div class="reading-line">
+                  <span class="rl-label">Percentage</span>
+                  <span class="rl-value"><span class="number na">N/A</span></span>
+                </div>
+                <span class="reading-note">Optical sensor: no gas concentration or % conversion</span>
+              </div>
+
+              <div class="sensor-metrics">
                   <div class="metric-row">
                     <span>Digital State:</span>
                     <span class="badge ok mono" id="flameDigital"
@@ -322,12 +339,16 @@
                   <span class="status-chip warn" id="coStatus">WARNING</span>
                 </div>
 
-                <div class="value-hero">
-                  <div class="big-metric">
-                    <span class="number" id="coVal">385</span>
-                    <span class="unit">PPM</span>
+                <div class="reading-lines">
+                  <div class="reading-line main">
+                    <span class="rl-label">PPM</span>
+                    <span class="rl-value"><span class="number" id="coVal">385</span><span class="unit">ppm</span></span>
                   </div>
-                  <span class="reading-type">Gas reading</span>
+                  <div class="reading-line">
+                    <span class="rl-label">Percentage</span>
+                    <span class="rl-value"><span class="number" id="coPct">77</span><span class="unit">%</span></span>
+                  </div>
+                  <span class="reading-note">% = reading &divide; danger level (500 ppm)</span>
                 </div>
 
                 <div class="threshold-strip">
@@ -364,12 +385,16 @@
                   <span class="status-chip ok" id="h2Status">NORMAL</span>
                 </div>
 
-                <div class="value-hero">
-                  <div class="big-metric">
-                    <span class="number" id="h2Val">42</span>
-                    <span class="unit">PPM</span>
+                <div class="reading-lines">
+                  <div class="reading-line main">
+                    <span class="rl-label">PPM</span>
+                    <span class="rl-value"><span class="number" id="h2Val">42</span><span class="unit">ppm</span></span>
                   </div>
-                  <span class="reading-type">Gas reading</span>
+                  <div class="reading-line">
+                    <span class="rl-label">Percentage</span>
+                    <span class="rl-value"><span class="number" id="h2Pct">10</span><span class="unit">%</span></span>
+                  </div>
+                  <span class="reading-note">% = reading &divide; danger level (400 ppm)</span>
                 </div>
 
                 <div class="threshold-strip">
@@ -378,7 +403,7 @@
                     ><span>Danger: 400</span>
                   </div>
                   <div class="th-track">
-                    <div class="th-progress ok" style="width: 15%"></div>
+                    <div class="th-progress ok" style="width: 11%"></div>
                   </div>
                 </div>
 
@@ -406,12 +431,16 @@
                   <span class="status-chip ok" id="nh3Status">NORMAL</span>
                 </div>
 
-                <div class="value-hero">
-                  <div class="big-metric">
-                    <span class="number" id="nh3Val">18</span>
-                    <span class="unit">PPM</span>
+                <div class="reading-lines">
+                  <div class="reading-line main">
+                    <span class="rl-label">PPM</span>
+                    <span class="rl-value"><span class="number" id="nh3Val">18</span><span class="unit">ppm</span></span>
                   </div>
-                  <span class="reading-type">Gas reading</span>
+                  <div class="reading-line">
+                    <span class="rl-label">Percentage</span>
+                    <span class="rl-value"><span class="number" id="nh3Pct">36</span><span class="unit">%</span></span>
+                  </div>
+                  <span class="reading-note">% = reading &divide; danger level (50 ppm)</span>
                 </div>
 
                 <div class="threshold-strip">
@@ -448,12 +477,16 @@
                   <span class="status-chip ok" id="h2sStatus">NORMAL</span>
                 </div>
 
-                <div class="value-hero">
-                  <div class="big-metric">
-                    <span class="number" id="h2sVal">4.2</span>
-                    <span class="unit">PPM</span>
+                <div class="reading-lines">
+                  <div class="reading-line main">
+                    <span class="rl-label">PPM</span>
+                    <span class="rl-value"><span class="number" id="h2sVal">4.2</span><span class="unit">ppm</span></span>
                   </div>
-                  <span class="reading-type">Gas reading</span>
+                  <div class="reading-line">
+                    <span class="rl-label">Percentage</span>
+                    <span class="rl-value"><span class="number" id="h2sPct">21</span><span class="unit">%</span></span>
+                  </div>
+                  <span class="reading-note">% = reading &divide; danger level (20 ppm)</span>
                 </div>
 
                 <div class="threshold-strip">
@@ -516,7 +549,7 @@
                   ><span class="c-dot line-h2s"></span> H2S</span
                 >
                 <span class="c-legend"
-                  ><span class="c-dot line-safe"></span> Safe Limit</span
+                  ><span class="c-dot line-safe"></span> Warn limit (dashed)</span
                 >
               </div>
 
@@ -529,19 +562,19 @@
                   <span class="muted">Telemetry Readout</span>
                 </div>
                 <div class="readout-col">
-                  <span class="text-warn">CO: 362 PPM</span>
+                  <span class="text-warn" id="roCo">CO: 385 PPM</span>
                 </div>
                 <div class="readout-col">
-                  <span class="text-cyan">H2: 54 PPM</span>
+                  <span class="text-cyan" id="roH2">H2: 42 PPM</span>
                 </div>
                 <div class="readout-col">
-                  <span class="text-blue">NH3: 18 PPM</span>
+                  <span class="text-blue" id="roNh3">NH3: 18 PPM</span>
                 </div>
                 <div class="readout-col">
-                  <span class="text-green">H2S: 4.1 PPM</span>
+                  <span class="text-green" id="roH2s">H2S: 4.2 PPM</span>
                 </div>
                 <div class="readout-col">
-                  <span class="text-muted">Flame: No Event</span>
+                  <span class="text-muted" id="roFlame">Flame: No Event</span>
                 </div>
               </div>
             </div>
@@ -556,37 +589,68 @@
               <span class="badge demo-badge">DEMO DATA</span>
             </div>
 
-            <div class="alert-list">
-              <div class="alert-row">
-                <span class="alert-time mono">14:28:12</span>
-                <span class="alert-sensor">CO • MQ-7</span>
-                <span class="alert-msg">385 PPM crossed warning threshold (250)</span>
-                <span class="status-chip warn">ACTIVE</span>
+            <div class="alert-tools">
+              <div class="search-box" role="search">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input
+                  type="search"
+                  id="alertSearch"
+                  class="search-input"
+                  placeholder="Search sensor, status, date or time"
+                  aria-label="Search alert history"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button type="button" class="search-clear" id="alertSearchClear" aria-label="Clear search" hidden>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
               </div>
-              <div class="alert-row">
-                <span class="alert-time mono">14:15:00</span>
-                <span class="alert-sensor">H2 • MQ-8</span>
-                <span class="alert-msg">Spike to 78 PPM, back to baseline</span>
-                <span class="status-chip ok">RESOLVED</span>
-              </div>
-              <div class="alert-row">
-                <span class="alert-time mono">13:41:36</span>
-                <span class="alert-sensor">NH3 • MQ-137</span>
-                <span class="alert-msg">21 PPM approaching warning (25)</span>
-                <span class="status-chip warn">ACTIVE</span>
-              </div>
-              <div class="alert-row">
-                <span class="alert-time mono">13:12:09</span>
-                <span class="alert-sensor">H2S • MQ-136</span>
-                <span class="alert-msg">4.9 PPM peak, within safe range</span>
-                <span class="status-chip warn">ACTIVE</span>
-              </div>
-              <div class="alert-row">
-                <span class="alert-time mono">12:58:20</span>
-                <span class="alert-sensor">FLAME • KY-026</span>
-                <span class="alert-msg">Self-test passed (8 ms)</span>
-                <span class="status-chip ok">RESOLVED</span>
-              </div>
+              <span class="search-count mono" id="alertCount" aria-live="polite">5 of 5 records</span>
+            </div>
+
+            <div class="table-scroll">
+              <table class="alert-table" id="alertTable">
+                <thead>
+                  <tr>
+                    <th scope="col">Time / Date</th>
+                    <th scope="col">Sensor</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-status="active" data-keywords="carbon monoxide">
+                    <td class="cell-time"><span class="t-time mono">14:28:12</span><span class="t-date">2026-12-08</span></td>
+                    <td class="cell-sensor"><strong>CO • MQ-7</strong><span class="cell-detail">385 PPM crossed warning threshold (250)</span></td>
+                    <td class="cell-status"><span class="status-chip warn">ACTIVE</span></td>
+                  </tr>
+                  <tr data-status="resolved" data-keywords="hydrogen">
+                    <td class="cell-time"><span class="t-time mono">14:15:00</span><span class="t-date">2026-12-08</span></td>
+                    <td class="cell-sensor"><strong>H2 • MQ-8</strong><span class="cell-detail">Spike to 78 PPM, back to baseline</span></td>
+                    <td class="cell-status"><span class="status-chip ok">RESOLVED</span></td>
+                  </tr>
+                  <tr data-status="active" data-keywords="ammonia">
+                    <td class="cell-time"><span class="t-time mono">13:41:36</span><span class="t-date">2026-12-08</span></td>
+                    <td class="cell-sensor"><strong>NH3 • MQ-137</strong><span class="cell-detail">21 PPM approaching warning (25)</span></td>
+                    <td class="cell-status"><span class="status-chip warn">ACTIVE</span></td>
+                  </tr>
+                  <tr data-status="active" data-keywords="hydrogen sulfide">
+                    <td class="cell-time"><span class="t-time mono">13:12:09</span><span class="t-date">2026-12-08</span></td>
+                    <td class="cell-sensor"><strong>H2S • MQ-136</strong><span class="cell-detail">4.9 PPM peak, within safe range</span></td>
+                    <td class="cell-status"><span class="status-chip warn">ACTIVE</span></td>
+                  </tr>
+                  <tr data-status="resolved" data-keywords="flame fire">
+                    <td class="cell-time"><span class="t-time mono">12:58:20</span><span class="t-date">2026-12-07</span></td>
+                    <td class="cell-sensor"><strong>FLAME • KY-026</strong><span class="cell-detail">Self-test passed (8 ms)</span></td>
+                    <td class="cell-status"><span class="status-chip ok">RESOLVED</span></td>
+                  </tr>
+                  <tr class="empty-row" id="alertEmpty" hidden>
+                    <td colspan="3">
+                      No alerts match "<span id="alertEmptyTerm"></span>".
+                      <button type="button" class="link-btn" id="alertEmptyClear">Clear search</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
         </main>
