@@ -1738,3 +1738,57 @@ a {
 .sensor-card .threshold-strip { margin-top: auto; }
 
 .search-count { font-size: 11px; letter-spacing: 0.04em; }
+
+/* ==========================================================================
+   SENSOR COLOURS (same as the chart legend)
+   CO amber - H2 sky blue - NH3 indigo - H2S green
+   Status colours (warning / danger) still override these when a limit is hit.
+   ========================================================================== */
+[data-sensor="co"]  { --accent: #f59e0b; --accent-bg: rgba(245, 158, 11, 0.12); }
+[data-sensor="h2"]  { --accent: #38bdf8; --accent-bg: rgba(56, 189, 248, 0.12); }
+[data-sensor="nh3"] { --accent: #818cf8; --accent-bg: rgba(129, 140, 248, 0.12); }
+[data-sensor="h2s"] { --accent: #10b981; --accent-bg: rgba(16, 185, 129, 0.12); }
+
+/* Slim colour strip across the top of each card and tile */
+.sensor-card[data-sensor],
+.summary-tile[data-sensor] {
+  position: relative;
+  overflow: hidden;
+}
+
+.sensor-card[data-sensor]::before,
+.summary-tile[data-sensor]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--accent);
+}
+
+/* Sensors tab */
+.sensor-card[data-sensor] .icon-circle {
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-color: var(--accent-bg);
+}
+
+.sensor-card[data-sensor] .reading-line.main .rl-value .number { color: var(--accent); }
+.sensor-card[data-sensor] .th-progress.ok { background: var(--accent); }
+
+/* Dashboard tiles */
+.summary-tile[data-sensor] .tile-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.summary-tile[data-sensor] .tile-name::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.summary-tile[data-sensor] .tile-value .number { color: var(--accent); }
