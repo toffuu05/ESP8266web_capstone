@@ -1828,3 +1828,58 @@ a {
 
 /* Long self-test label may wrap on very small phones */
 .test-pulse-btn { white-space: normal; line-height: 1.3; text-align: center; }
+
+/* ==========================================================================
+   PHONES ONLY (<= 600px)
+   Tablet (601-860px) and desktop keep their existing navigation.
+   - Header row: [hamburger] [logo] [title]
+   - Sidebar slides in from the LEFT with a dimmed overlay
+   - Telemetry Systems order: Alert History, Dashboard, Live Monitoring, Sensors
+   ========================================================================== */
+@media (max-width: 600px) {
+  /* ---- Header: hamburger far left, logo + title right beside it ---- */
+  .brand-block {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  #navToggle {
+    order: -1;
+    margin-left: 0;
+  }
+
+  .brand-text { min-width: 0; }
+  .brand-text h2,
+  .version-tag {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ---- Drawer slides in from the left ---- */
+  .sidebar-nav {
+    right: auto;
+    left: 0;
+    width: min(300px, 86vw);
+    max-width: 100%;
+    border-left: 0;
+    border-right: 1px solid var(--border-line);
+    box-shadow: 16px 0 40px rgba(0, 0, 0, 0.55);
+    transform: translateX(-105%);
+  }
+
+  /* ---- Navigation order (visual only; routes and ids are unchanged) ---- */
+  .sidebar-nav .drawer-head { order: 0; }
+  .sidebar-nav .drawer-head + .nav-category { order: 1; }
+  .sidebar-nav .nav-item[href="#alert-history"] { order: 2; }
+  .sidebar-nav .nav-item[href="#dashboard"] { order: 3; }
+  .sidebar-nav .nav-item[href="#live-monitoring"] { order: 4; }
+  .sidebar-nav .nav-item[href="#sensors"],
+  .sidebar-nav .sub-nav-items { order: 5; }
+  .sidebar-nav .nav-item + .nav-category { order: 6; }
+  .sidebar-nav .nav-item[href="/setup.html"] { order: 7; }
+}
+  
